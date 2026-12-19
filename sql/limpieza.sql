@@ -1,5 +1,5 @@
 -- Limpieza: data/original/<corte>/*.jsonl.gz  ->  tablas limpias (se exportan a data/limpia/*.parquet)
--- Cada regla está numerada (R1..R12) y explicada en docs/reglas_limpieza.md.
+-- Cada regla está numerada (R1..R12, con subreglas como R4e) y explicada en docs/reglas_limpieza.md.
 -- Variables reemplazadas por Python: {{ORIG}} carpeta del corte, {{CORTE}} fecha de corte (AAAA-MM-DD).
 
 -- R1. Lectura: todo se lee como texto, sin inferir tipos; se recortan espacios y los vacíos /
@@ -72,7 +72,9 @@ SELECT
     txt(tipoproyecto)                        AS tipo_proyecto,
     txt(codigoentidadresponsable)            AS cod_entidad,
     -- R4b. Municipio del proyecto = código DANE de la entidad responsable; '15' = Gobernación de Boyacá
-    CASE WHEN txt(codigoentidadresponsable) = '15' THEN '15000'
+    -- R4e. BPIN con '00415' justo después del año (posiciones 5 a 9) -> Gobernación ('15000'), con prioridad sobre R4b
+    CASE WHEN substr(norm_bpin(bpin), 5, 5) = '00415' THEN '15000'
+         WHEN txt(codigoentidadresponsable) = '15' THEN '15000'
          WHEN txt(codigoentidadresponsable) IN (SELECT cod_mpio FROM divipola) THEN txt(codigoentidadresponsable) END AS cod_mpio,
     -- R7b. Valor del proyecto: valor total; si no es válido (p. ej. 0 en proyectos «Viable»), el valor vigente
     CASE WHEN NOT monto_atipico(valortotalproyecto) THEN monto(valortotalproyecto)

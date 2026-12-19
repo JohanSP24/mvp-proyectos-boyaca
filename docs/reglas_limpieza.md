@@ -12,6 +12,7 @@ Todas las reglas se aplican en SQL (DuckDB) en `sql/limpieza.sql`; las señales,
 - **R3. NIT.** Solo dígitos, sin ceros a la izquierda. Si tiene 10 dígitos y empieza por 8 o 9 se asume que trae pegado el dígito de verificación y se quita.
 - **R4. Municipio.** Nombre en mayúsculas, sin tildes ni diéresis, sin signos y con espacios simples, comparado con DIVIPOLA (DANE, departamento 15). Equivalencias explícitas en la tabla `equivalencias_municipio`; por ejemplo, SECOP escribe «Güicán» y DIVIPOLA «Güicán de la Sierra» (15332). «No Definido» queda sin municipio.
   - **R4b.** El municipio de un proyecto es el código DANE de su entidad responsable en el DNP. El código `15` (Gobernación de Boyacá) se publica como «Gobernación de Boyacá (departamento)» con el código interno `15000`.
+  - **R4e.** Si el BPIN de un proyecto trae `00415` justo después del año (posiciones 5 a 9, p. ej. `2024004150001`), el proyecto se asigna a la Gobernación (`15000`), sin importar su entidad responsable. Tiene prioridad sobre R4b. Regla pedida por Johan el 19-dic-2026.
   - **R4c.** El municipio de un contrato es el de la entidad que lo firma (columna `ciudad` de SECOP). Los contratos de la Gobernación (NIT 891800498) van a `15000` y no a Tunja.
   - **R4d.** Si el contrato no trae ciudad («No Definido»), se usa el municipio más frecuente de la misma entidad (mismo NIT) en sus demás contratos (`marca_municipio_por_entidad`).
 
