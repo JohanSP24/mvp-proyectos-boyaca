@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Descargas{% endblock %}
+{% block contenido %}
+<h1>Descargas</h1>
+<p class="corte">Datos con corte al {{ corte_txt }}</p>
+<p>Archivos CSV en UTF-8 (abren en Excel). Una fila por proyecto y contrato ligado; los proyectos sin contratos aparecen con las columnas del contrato vacías. Los contratistas que son personas naturales aparecen como «Persona natural».</p>
+<ul>
+  <li><a href="descargas/proyectos_y_contratos_boyaca.zip" download>Todo Boyacá: proyectos y contratos ligados</a> (CSV comprimido en ZIP, {{ tam_total }})</li>
+  <li><a href="descargas/municipios.csv" download>Resumen por municipio</a> (proyectos, contratos y señales)</li>
+</ul>
+<h2>Por municipio</h2>
+<ul class="lista-mun">
+{% for mu in municipios %}<li><a href="descargas/{{ mu.cod_mpio }}.csv" download>{{ mu.nombre|titulo }}</a></li>{% endfor %}
+</ul>
+{% endblock %}

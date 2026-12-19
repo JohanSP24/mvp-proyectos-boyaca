@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Proyecto{% endblock %}
+{% block contenido %}
+<p class="migas"><a href="index.html">Inicio</a> › <a id="enlace-mun" href="index.html">Municipio</a> › Proyecto</p>
+<div id="ficha" aria-live="polite"><p>Cargando proyecto…</p></div>
+<noscript><p>Esta ficha necesita JavaScript. Puedes consultar los mismos datos en la página del municipio o en las <a href="descargas.html">descargas CSV</a>.</p></noscript>
+{% endblock %}
+{% block scripts %}<script>window.CORTE = "{{ corte_txt }}";</script><script src="estaticos/proyecto.js" defer></script>{% endblock %}

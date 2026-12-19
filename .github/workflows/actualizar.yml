@@ -1,0 +1,55 @@
+name: Actualizar datos y publicar sitio
+
+on:
+  schedule:
+    - cron: "0 9 3 * *"   # día 3 de cada mes, 04:00 hora de Colombia
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Si falla el control de completitud el comando sale con código 2, el job falla
+      # y no se despliega nada: GitHub Pages sigue mostrando el sitio anterior.
+      - name: Descargar, limpiar y generar sitio
+        run: python -m mvp
+      - name: Guardar manifest y resumen del corte (para auditoría)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corte-${{ github.run_id }}
+          path: |
+            data/original/*/manifest.json
+            data/publicable/resumen.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

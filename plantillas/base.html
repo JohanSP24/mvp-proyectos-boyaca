@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{% endblock %} · ¿En qué terminaron los proyectos de mi municipio?</title>
+<meta name="description" content="Proyectos de inversión pública de los municipios de Boyacá y los contratos de SECOP II ligados a ellos. Datos abiertos de datos.gov.co.">
+<link rel="stylesheet" href="{{ raiz }}estaticos/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="envoltura">
+    <a class="marca" href="{{ raiz }}index.html">¿En qué terminaron los proyectos de mi municipio?</a>
+    <nav aria-label="Principal"><a href="{{ raiz }}index.html">Inicio</a> <a href="{{ raiz }}metodologia.html">Metodología</a> <a href="{{ raiz }}descargas.html">Descargas</a></nav>
+  </div>
+</header>
+<main id="contenido" class="envoltura">
+{% block contenido %}{% endblock %}
+</main>
+<footer class="pie">
+  <div class="envoltura">
+    <p>Datos con corte al <strong>{{ corte_txt }}</strong>, tomados de <a href="https://www.datos.gov.co">datos.gov.co</a>: {% for k, f in fuentes.items() %}<a href="{{ f.portal }}">{{ f.titulo }}</a>{% if not loop.last %} · {% endif %}{% endfor %}.</p>
+    <p>Una <strong>señal para revisar</strong> no es una acusación: indica un dato que conviene verificar en la fuente. <a href="{{ raiz }}metodologia.html">Cómo se calcula</a>.</p>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

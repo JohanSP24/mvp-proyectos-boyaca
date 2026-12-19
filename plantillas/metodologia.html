@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Metodología{% endblock %}
+{% block contenido %}
+<h1>Metodología</h1>
+<p class="corte">Datos con corte al {{ corte_txt }}</p>
+
+<div class="aviso" role="note"><strong>Una señal no es una acusación.</strong> Las «señales para revisar» muestran datos que no cuadran entre fuentes públicas. Pueden deberse a errores de registro, a información incompleta o a demoras de actualización. Antes de sacar conclusiones, verifica en la fuente original y con la entidad.</div>
+
+<h2>Fuentes</h2>
+<div class="tabla-desliza" tabindex="0" role="region" aria-label="Fuentes y completitud">
+<table>
+  <thead><tr><th scope="col">Fuente</th><th scope="col">Conjunto</th><th scope="col" class="num">Filas descargadas</th><th scope="col" class="num">Filas según la API</th><th scope="col">Descargada</th></tr></thead>
+  <tbody>
+  {% for k, f in fuentes.items() %}
+    <tr><td>{{ f.titulo }}</td><td><a href="{{ f.portal }}">{{ f.dataset }}</a></td><td class="num">{{ f.filas_descargadas|miles }}</td><td class="num">{{ f.count_api|miles }}</td><td>{{ f.fecha_hora|replace('T', ' ') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p>Se publica un corte solo si, en cada fuente, las filas descargadas coinciden con el conteo que informa la API (tolerancia 0,5 % por la actualización diaria). Si falla, el sitio anterior se mantiene.</p>
+<p><strong>Alcance:</strong> proyectos del DNP cuya entidad responsable es la Gobernación de Boyacá o uno de sus {{ m.municipios_publicados }} municipios; contratos de SECOP II firmados por entidades del departamento de Boyacá (todas las vigencias disponibles). No incluye SECOP I, convenios fuera de SECOP II ni proyectos de entidades nacionales ejecutados en Boyacá.</p>
+
+<h2>Qué tan bien se cruzan las fuentes</h2>
+<ul>
+  <li><strong>{{ m.contratos_ligados|miles }}</strong> de {{ m.contratos_boyaca|miles }} contratos de SECOP II de Boyacá se ligan a un proyecto ({{ m.pct_contratos_ligados|pct }}); suman el {{ m.pct_valor_ligado|pct }} del valor contratado.</li>
+  <li><strong>{{ m.proyectos_con_contratos|miles }}</strong> de {{ m.proyectos_publicados|miles }} proyectos publicados tienen al menos un contrato ligado.</li>
+  <li>{{ m.contratos_en_varios_proyectos|miles }} contratos están ligados a más de un proyecto (su proceso declara varios BPIN).</li>
+  <li>{{ m.contratos_sin_municipio|miles }} contratos no indican un municipio reconocible para la entidad que contrata.</li>
+  <li>{{ m.contratos_valor_atipico|miles }} contratos y {{ m.proyectos_valor_atipico|miles }} proyectos tienen un valor atípico (≤ 0 o > 1 billón) y quedan fuera de los totales.</li>
+</ul>
+
+<h2 id="senales">Señales para revisar</h2>
+<ol>
+  <li><strong>Proyecto sin contratos en SECOP II</strong> ({{ m.senal_sin_contratos|miles }}): el DNP lo reporta en ejecución o terminado y no tiene contratos ligados. Puede haberse contratado por SECOP I, por convenio o sin registrar el BPIN en el proceso.</li>
+  <li><strong>Lo contratado supera el valor del proyecto</strong> ({{ m.senal_contratado_mayor|miles }}): la suma de los contratos ligados solo a ese proyecto es mayor que su valor total en el DNP. Las adiciones o el uso de otras fuentes de recursos pueden explicarlo.</li>
+  <li><strong>Contrato con fecha de fin anterior a la de inicio</strong> ({{ m.senal_fin_antes_inicio|miles }}): suele ser un error de digitación.</li>
+  <li><strong>Contrato vencido sin estado terminado o cerrado</strong> ({{ m.senal_vencido_sin_cierre|miles }}): la fecha de fin ya pasó y SECOP no lo muestra terminado, cerrado ni liquidado. Puede tener una prórroga no registrada o una liquidación pendiente.</li>
+</ol>
+
+<h2>Reglas de limpieza</h2>
+<div class="reglas">{{ reglas_html|safe }}</div>
+
+<h2>Datos personales</h2>
+<p>No se publican cédulas, teléfonos, cuentas bancarias ni direcciones. Los contratistas que son personas naturales aparecen como «Persona natural». Sí se muestran el nombre y el NIT de las personas jurídicas (empresas, consorcios, uniones temporales y entidades).</p>
+{% endblock %}

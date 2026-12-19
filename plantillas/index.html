@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="intro">
+  <h1>¿En qué terminaron los proyectos de mi municipio?</h1>
+  <p class="lead">Busca tu municipio de Boyacá, un proyecto o un código BPIN y mira qué contratos de SECOP II se firmaron para cada proyecto de inversión registrado en el DNP.</p>
+  <form class="buscador" role="search" onsubmit="return false">
+    <label for="q">Buscar municipio, proyecto o BPIN</label>
+    <input id="q" type="search" autocomplete="off" placeholder="Ej.: Sogamoso, acueducto, 2024152380001" aria-describedby="ayuda-q" aria-controls="resultados">
+    <p id="ayuda-q" class="nota">Escribe al menos 3 letras. La búsqueda funciona en tu navegador, sin enviar datos.</p>
+  </form>
+  <div id="resultados" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="t-cifras">
+  <h2 id="t-cifras">Boyacá en cifras <span class="corte">corte {{ corte_txt }}</span></h2>
+  <div class="tarjetas">
+    <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.proyectos.portal }}">{{ m.proyectos_publicados|miles }}</a></span> proyectos de inversión de la Gobernación y los {{ m.municipios_publicados }} municipios</div>
+    <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.contratos.portal }}">{{ m.contratos_boyaca|miles }}</a></span> contratos de entidades de Boyacá en SECOP II</div>
+    <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.bpin_procesos.portal }}">{{ m.pct_contratos_ligados|pct }}</a></span> de esos contratos se liga a un proyecto ({{ m.pct_valor_ligado|pct }} del valor)</div>
+    <div class="tarjeta"><span class="cifra">{{ m.proyectos_con_contratos|miles }}</span> proyectos con al menos un contrato ligado</div>
+  </div>
+</section>
+
+<section aria-labelledby="t-mun">
+  <h2 id="t-mun">Municipios</h2>
+  <ul class="lista-mun">
+  {% for mu in municipios %}
+    <li><a href="municipio/{{ mu.cod_mpio }}.html">{{ mu.nombre|titulo }}</a> <span class="nota">{{ mu.n_proyectos|miles }} proyectos</span></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="estaticos/buscar.js" defer></script>{% endblock %}

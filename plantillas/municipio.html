@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}{{ mu.nombre|titulo }}{% endblock %}
+{% block contenido %}
+<p class="migas"><a href="../index.html">Inicio</a> › {{ mu.nombre|titulo }}</p>
+<h1>{{ mu.nombre|titulo }} <span class="nota">{% if mu.cod_mpio != '15000' %}código DANE {{ mu.cod_mpio }}{% else %}entidad responsable código 15{% endif %}</span></h1>
+<p class="corte">Datos con corte al {{ corte_txt }}</p>
+
+<div class="tarjetas">
+  <div class="tarjeta"><span class="cifra"><a href="{{ api_proyectos }}">{{ mu.n_proyectos|miles }}</a></span> proyectos en el DNP · {{ mu.n_en_ejecucion|miles }} en ejecución, {{ mu.n_terminados|miles }} terminados</div>
+  <div class="tarjeta"><span class="cifra"><a href="{{ api_proyectos }}">{{ mu.valor_proyectos|pesos_corto }}</a></span> valor total de los proyectos</div>
+  <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.bpin_procesos.portal }}">{{ mu.n_contratos_ligados|miles }}</a></span> contratos de SECOP II ligados ({{ mu.valor_contratos_ligados|pesos_corto }})</div>
+  <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.contratos.portal }}">{{ mu.n_contratos_sin_bpin|miles }}</a></span> contratos de entidades con sede aquí que no se ligan a un proyecto ({{ mu.valor_contratos_sin_bpin|pesos_corto }})</div>
+</div>
+
+<section aria-labelledby="t-senales" class="senales">
+  <h2 id="t-senales">Señales para revisar</h2>
+  <p class="nota">Una señal no es una acusación: puede deberse a registros incompletos o a demoras en la actualización. <a href="../metodologia.html#senales">Qué significa cada una</a>.</p>
+  <ul>
+    <li><strong>{{ mu.senal_sin_contratos|miles }}</strong> proyectos en ejecución o terminados sin contratos en SECOP II</li>
+    <li><strong>{{ mu.senal_contratado_mayor|miles }}</strong> proyectos donde lo contratado supera el valor del proyecto</li>
+    <li><strong>{{ mu.senal_fin_antes_inicio|miles }}</strong> contratos con fecha de fin anterior a la de inicio</li>
+    <li><strong>{{ mu.senal_vencido_sin_cierre|miles }}</strong> contratos vencidos que no figuran como terminados o cerrados</li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-proy">
+  <h2 id="t-proy">Proyectos</h2>
+  <p><a class="boton" href="../descargas/{{ mu.cod_mpio }}.csv" download>Descargar CSV de {{ mu.nombre|titulo }}</a></p>
+  <div class="filtros">
+    <label for="filtro">Filtrar proyectos</label>
+    <input id="filtro" type="search" placeholder="Nombre, sector o BPIN">
+    <label for="estado">Estado DNP</label>
+    <select id="estado"><option value="">Todos</option>{% for e in estados %}<option>{{ e }}</option>{% endfor %}</select>
+    <label class="check"><input id="solo-senal" type="checkbox"> Solo con señales</label>
+  </div>
+  <p class="nota" id="conteo" aria-live="polite">{{ proyectos|length|miles }} proyectos</p>
+  <div class="tabla-desliza" tabindex="0" role="region" aria-labelledby="t-proy">
+  <table id="tabla-proy">
+    <caption class="sr">Proyectos de {{ mu.nombre|titulo }}, ordenados por valor</caption>
+    <thead><tr><th scope="col">Proyecto</th><th scope="col">Estado DNP</th><th scope="col" class="num">Valor</th><th scope="col" class="num">Contratos</th><th scope="col">Señales</th></tr></thead>
+    <tbody>
+    {% for p in proyectos %}
+      <tr data-estado="{{ p.estado_dnp }}" data-senal="{{ 1 if p.senales else 0 }}">
+        <td><a href="../proyecto.html?b={{ p.bpin }}">{{ p.nombre }}</a><br><span class="nota">BPIN {{ p.bpin }} · {{ p.sector or 'Sin sector' }}</span></td>
+        <td>{{ p.estado_dnp }}</td>
+        <td class="num"><a href="https://www.datos.gov.co/resource/cf9k-55fw.json?bpin={{ p.bpin }}" title="Ver en datos.gov.co">{{ p.valor_total|pesos_corto }}</a></td>
+        <td class="num">{{ p.n_contratos|miles }}{% if p.n_contratos %}<br><span class="nota">{{ p.valor_contratado|pesos_corto }}</span>{% endif %}</td>
+        <td>{% for s in p.senales %}<span class="senal">{{ s }}</span> {% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="../estaticos/filtro.js" defer></script>{% endblock %}
