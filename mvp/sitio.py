@@ -7,6 +7,7 @@ import html
 import json
 import re
 import shutil
+import urllib.parse
 import zipfile
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -66,7 +67,9 @@ def md_a_html(md):
             if lista != tipo:
                 cerrar(); out.append(f"<{tipo}>"); lista = tipo
             item = re.sub(r"^(- |\d+\. )", "", s)
-            out.append(f"<li>{inline(item)}</li>")
+            regla = re.match(r"\*\*(R\d+[a-z]?)\.", item)  # ancla por regla: metodologia.html#R4e
+            out.append(f'<li id="{regla.group(1)}">' if regla else "<li>")
+            out[-1] += f"{inline(item)}</li>"
         elif s:
             cerrar(); out.append(f"<p>{inline(s)}</p>")
     cerrar()
@@ -108,6 +111,27 @@ def proyecto_compacto(p, mu):
             "fv": p["fuente_valor"], "va": p["marca_valor_atipico"], "vp": p["valor_pagado_dnp"],
             "nc": p["n_contratos"], "vc": p["valor_contratado"], "sg": p["senales"],
             "c": [contrato(c) for c in p["contratos"]]}
+
+
+def soql(where, select=None):
+    """Enlace a la API de datos.gov.co (DNP proyectos) con un filtro SoQL; lista hasta 5.000 filas."""
+    q = {"$select": select} if select else {"$limit": "5000"}
+    q["$where"] = where
+    return f"{C.API}/cf9k-55fw.json?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote)
+
+
+R4E = "bpin like '____00415%'"  # misma condición que R4e en sql/limpieza.sql (BPIN de la API sin ceros a la izquierda)
+
+
+def enlaces_conteo(cod_mpio):
+    """Enlaces al conteo de datos.gov.co por entidad responsable y a los proyectos que R4e mueve."""
+    if cod_mpio == "15000":
+        entidad = "codigoentidadresponsable='15'"
+        r4e = f"starts_with(codigoentidadresponsable,'15') AND codigoentidadresponsable!='15' AND {R4E}"
+    else:
+        entidad = f"codigoentidadresponsable='{cod_mpio}'"
+        r4e = f"{entidad} AND {R4E}"
+    return {"conteo": soql(entidad, "count(*)"), "lista": soql(entidad), "r4e": soql(r4e)}
 
 
 def grupo(bpin):
@@ -156,7 +180,8 @@ def construir():
         estados = sorted({p["estado_dnp"] for p in proyectos if p["estado_dnp"]})
         pagina = env.get_template("municipio.html").render(
             raiz="../", mu=mu, proyectos=proyectos, estados=estados,
-            api_proyectos=f"{C.API}/cf9k-55fw.json?codigoentidadresponsable={cod_ent}", **base)
+            api_proyectos=f"{C.API}/cf9k-55fw.json?codigoentidadresponsable={cod_ent}",
+            fuente=enlaces_conteo(mu["cod_mpio"]), **base)
         (tmp / "municipio" / f"{mu['cod_mpio']}.html").write_text(pagina, encoding="utf-8")
     for g, datos in grupos.items():
         (tmp / "datos" / "p" / f"{g}.json").write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")),

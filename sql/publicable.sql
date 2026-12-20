@@ -83,6 +83,18 @@ c AS (
            count(DISTINCT pc.id_contrato) FILTER (WHERE pc.senal_vencido_sin_cierre) AS senal_vencido_sin_cierre
     FROM pub_contratos pc JOIN pub_proyectos pp USING (bpin) GROUP BY 1
 ),
+f AS (  -- conteo que da datos.gov.co (por entidad responsable) y en qué se diferencia del publicado
+    SELECT cod_mpio_entidad AS cod_mpio,
+           count(*) AS n_proyectos_fuente,
+           count(*) FILTER (WHERE bpin IS NOT NULL AND cod_mpio IS DISTINCT FROM cod_mpio_entidad) AS n_r4e_salen,
+           count(*) FILTER (WHERE bpin IS NULL OR cod_mpio IS NULL) AS n_excluidos
+    FROM proyectos WHERE cod_mpio_entidad IS NOT NULL GROUP BY 1
+),
+e AS (  -- proyectos que R4e trae de otra entidad responsable
+    SELECT cod_mpio, count(*) AS n_r4e_entran
+    FROM proyectos WHERE bpin IS NOT NULL AND cod_mpio IS NOT NULL AND cod_mpio IS DISTINCT FROM cod_mpio_entidad
+    GROUP BY 1
+),
 v AS (  -- valor contratado ligado sin contar dos veces un contrato
     SELECT cod_mpio, sum(valor) AS valor_contratos_ligados FROM (
         SELECT DISTINCT pp.cod_mpio, pc.id_contrato, pc.valor
@@ -97,8 +109,13 @@ SELECT m.cod_mpio, m.nombre,
        coalesce(p.senal_sin_contratos, 0) AS senal_sin_contratos,
        coalesce(p.senal_contratado_mayor, 0) AS senal_contratado_mayor,
        coalesce(c.senal_fin_antes_inicio, 0) AS senal_fin_antes_inicio,
-       coalesce(c.senal_vencido_sin_cierre, 0) AS senal_vencido_sin_cierre
+       coalesce(c.senal_vencido_sin_cierre, 0) AS senal_vencido_sin_cierre,
+       coalesce(f.n_proyectos_fuente, 0) AS n_proyectos_fuente,
+       coalesce(e.n_r4e_entran, 0) AS n_r4e_entran,
+       coalesce(f.n_r4e_salen, 0) AS n_r4e_salen,
+       coalesce(f.n_excluidos, 0) AS n_excluidos
 FROM m
 LEFT JOIN p USING (cod_mpio) LEFT JOIN c USING (cod_mpio) LEFT JOIN v USING (cod_mpio)
 LEFT JOIN pub_sin_bpin s USING (cod_mpio)
+LEFT JOIN f USING (cod_mpio) LEFT JOIN e USING (cod_mpio)
 ORDER BY m.cod_mpio = '15000' DESC, m.nombre;

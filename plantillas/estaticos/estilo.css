@@ -42,3 +42,4 @@ dl.datos{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem}dl.d
 .pie{border-top:1px solid var(--linea);background:var(--fondo);font-size:.88rem;color:var(--suave);padding:1rem 0}
 @media (max-width:600px){h1{font-size:1.45rem}.cabecera nav a{margin-left:.6rem}dl.datos{grid-template-columns:1fr}dl.datos dd{margin-bottom:.4rem}}
 .fechas{white-space:nowrap;font-size:.85rem}
+.fuente-conteo{display:block;margin-top:.5rem;font-size:.85rem}

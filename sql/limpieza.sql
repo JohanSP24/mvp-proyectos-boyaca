@@ -76,6 +76,9 @@ SELECT
     CASE WHEN substr(norm_bpin(bpin), 5, 5) = '00415' THEN '15000'
          WHEN txt(codigoentidadresponsable) = '15' THEN '15000'
          WHEN txt(codigoentidadresponsable) IN (SELECT cod_mpio FROM divipola) THEN txt(codigoentidadresponsable) END AS cod_mpio,
+    -- Municipio según la entidad responsable solo (R4b, sin R4e): es el que cuenta datos.gov.co por codigoentidadresponsable
+    CASE WHEN txt(codigoentidadresponsable) = '15' THEN '15000'
+         WHEN txt(codigoentidadresponsable) IN (SELECT cod_mpio FROM divipola) THEN txt(codigoentidadresponsable) END AS cod_mpio_entidad,
     -- R7b. Valor del proyecto: valor total; si no es válido (p. ej. 0 en proyectos «Viable»), el valor vigente
     CASE WHEN NOT monto_atipico(valortotalproyecto) THEN monto(valortotalproyecto)
          WHEN NOT monto_atipico(valorvigenteproyecto) THEN monto(valorvigenteproyecto) END AS valor_total,

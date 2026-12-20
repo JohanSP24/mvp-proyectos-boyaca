@@ -6,7 +6,12 @@
 <p class="corte">Datos con corte al {{ corte_txt }}</p>
 
 <div class="tarjetas">
+{% if mu.n_proyectos_fuente != mu.n_proyectos %}
+  <div class="tarjeta"><span class="cifra">{{ mu.n_proyectos|miles }}</span> proyectos del DNP publicados aquí, ajustados por las reglas de limpieza · {{ mu.n_en_ejecucion|miles }} en ejecución, {{ mu.n_terminados|miles }} terminados
+    <span class="nota fuente-conteo">datos.gov.co reporta <a href="{{ fuente.conteo }}">{{ mu.n_proyectos_fuente|miles }}</a> con esta entidad responsable (<a href="{{ fuente.lista }}">ver lista</a>). Diferencia{% set partes = [] %}{% if mu.n_r4e_entran %}{% set _ = partes.append('+' ~ (mu.n_r4e_entran|miles) ~ ' de otras entidades por la <a href="../metodologia.html#R4e">regla R4e</a> (<a href="' ~ fuente.r4e ~ '">ver en datos.gov.co</a>)') %}{% endif %}{% if mu.n_r4e_salen %}{% set _ = partes.append('−' ~ (mu.n_r4e_salen|miles) ~ ' pasados a la Gobernación por la <a href="../metodologia.html#R4e">regla R4e</a> (<a href="' ~ fuente.r4e ~ '">ver en datos.gov.co</a>)') %}{% endif %}{% if mu.n_excluidos %}{% set _ = partes.append('−' ~ (mu.n_excluidos|miles) ~ ' sin BPIN válido (<a href="../metodologia.html#R2">regla R2</a>)') %}{% endif %}: {{ partes|join('; ')|safe }}.</span></div>
+{% else %}
   <div class="tarjeta"><span class="cifra"><a href="{{ api_proyectos }}">{{ mu.n_proyectos|miles }}</a></span> proyectos en el DNP · {{ mu.n_en_ejecucion|miles }} en ejecución, {{ mu.n_terminados|miles }} terminados</div>
+{% endif %}
   <div class="tarjeta"><span class="cifra"><a href="{{ api_proyectos }}">{{ mu.valor_proyectos|pesos_corto }}</a></span> valor total de los proyectos</div>
   <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.bpin_procesos.portal }}">{{ mu.n_contratos_ligados|miles }}</a></span> contratos de SECOP II ligados ({{ mu.valor_contratos_ligados|pesos_corto }})</div>
   <div class="tarjeta"><span class="cifra"><a href="{{ fuentes.contratos.portal }}">{{ mu.n_contratos_sin_bpin|miles }}</a></span> contratos de entidades con sede aquí que no se ligan a un proyecto ({{ mu.valor_contratos_sin_bpin|pesos_corto }})</div>
